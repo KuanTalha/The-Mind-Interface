@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Mind Interface — P300 & AI Agents | Feature Article</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,600&family=DM+Sans:ital,wght@0,200;0,300;0,400;0,500;1,200&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdfaf4;
+    --warm: #f5f0e4;
+    --warm2: #ede7d5;
+    --warm3: #d8cfb8;
+    --ink: #1a1510;
+    --ink2: #2e2820;
+    --ink3: #5c5448;
+    --ink4: #9b9185;
+    --red: #c0340a;
+    --red2: #8b1f00;
+    --gold: #b08000;
+    --gold2: #c89500;
+    --rule: rgba(26,21,16,0.12);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* Reading bar */
+  .reading-bar {
+    position: fixed; top: 0; left: 0;
+    height: 3px; width: 0%;
+    background: var(--red);
+    z-index: 9999;
+    transition: width 0.1s;
+  }
+
+  /* ============================
+     MAGAZINE HEADER
+  ============================= */
+  .mag-header {
+    background: var(--ink);
+    padding: 0.8rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .mag-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--cream);
+  }
+  .mag-issue {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--ink4);
+  }
+
+  /* ============================
+     COVER
+  ============================= */
+  .cover {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover-left {
+    background: var(--ink);
+    padding: 6rem 4rem 4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Animated neural grid */
+  .neural-grid {
+    position: absolute;
+    inset: 0;
+    opacity: 0.07;
+    background-image:
+      linear-gradient(rgba(192,52,10,0.6) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(192,52,10,0.6) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(40px); }
+  }
+
+  .cover-issue-tag {
+    position: absolute; top: 4rem; left: 4rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .cover-issue-tag::before {
+    content: '';
+    width: 20px; height: 1px;
+    background: var(--red);
+  }
+
+  .cover-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(46px, 5.5vw, 72px);
+    font-weight: 300;
+    line-height: 1.0;
+    color: var(--cream);
+    position: relative;
+    z-index: 1;
+    opacity: 0;
+    animation: fadeSlideUp 1s ease 0.4s forwards;
+  }
+  .cover-title em {
+    display: block;
+    font-style: italic;
+    color: var(--red);
+    font-weight: 300;
+  }
+
+  .cover-divider {
+    width: 48px; height: 1px;
+    background: var(--red);
+    margin: 1.5rem 0;
+    position: relative; z-index: 1;
+    transform-origin: left;
+    animation: scaleX 0.8s ease 0.9s both;
+  }
+  @keyframes scaleX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  .cover-deck {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 200;
+    color: rgba(253,250,244,0.65);
+    line-height: 1.65;
+    max-width: 380px;
+    position: relative; z-index: 1;
+    opacity: 0;
+    animation: fadeSlideUp 0.8s ease 1s forwards;
+  }
+
+  .cover-byline {
+    margin-top: 2.5rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: rgba(253,250,244,0.35);
+    letter-spacing: 0.08em;
+    position: relative; z-index: 1;
+    opacity: 0;
+    animation: fadeSlideUp 0.8s ease 1.2s forwards;
+  }
+  .cover-byline strong { color: rgba(253,250,244,0.7); }
+
+  /* Cover right — visual panel */
+  .cover-right {
+    background: var(--warm);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Animated EEG wave SVG */
+  .eeg-wave-wrap {
+    width: 100%;
+    max-width: 440px;
+    opacity: 0;
+    animation: fadeIn 1.2s ease 0.8s forwards;
+  }
+  .eeg-svg { width: 100%; height: auto; }
+
+  .cover-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 380px;
+    margin-top: 3rem;
+    opacity: 0;
+    animation: fadeSlideUp 0.8s ease 1.4s forwards;
+  }
+  .cov-stat {
+    border-top: 1.5px solid var(--ink);
+    padding-top: 0.75rem;
+  }
+  .cov-stat .cv {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 40px;
+    font-weight: 300;
+    color: var(--red);
+    line-height: 1;
+    display: block;
+  }
+  .cov-stat .cl {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    color: var(--ink3);
+    margin-top: 4px;
+    letter-spacing: 0.05em;
+    display: block;
+  }
+
+  /* ============================
+     BODY CONTENT
+  ============================= */
+  .content-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 5rem 3rem;
+  }
+
+  /* Chapter header */
+  .chapter {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+    margin-top: 4rem;
+  }
+  .chapter:first-of-type { margin-top: 0; }
+  .chapter-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 80px;
+    font-weight: 300;
+    color: var(--warm2);
+    line-height: 0.85;
+    flex-shrink: 0;
+  }
+  .chapter-text {}
+  .chapter-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.25rem;
+  }
+  .chapter-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  /* Two-column body */
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    column-rule: 1px solid var(--rule);
+  }
+  .single { grid-column: 1 / -1; }
+
+  p { font-size: 17px; line-height: 1.85; color: var(--ink2); margin-bottom: 1.1rem; }
+  p strong { color: var(--ink); font-weight: 600; }
+
+  /* Drop cap */
+  .dropcap::first-letter {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 5em;
+    font-weight: 600;
+    float: left;
+    line-height: 0.72;
+    margin: 0.06em 0.08em 0 0;
+    color: var(--red);
+  }
+
+  /* Section rule */
+  .section-rule {
+    border: none;
+    border-top: 1px solid var(--rule);
+    margin: 0 0 3rem;
+  }
+
+  /* Pull quote */
+  .pull-quote {
+    grid-column: 1 / -1;
+    border-top: 2px solid var(--ink);
+    border-bottom: 1px solid var(--warm3);
+    padding: 2rem 0;
+    margin: 1rem 0 2rem;
+  }
+  .pull-quote p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--ink);
+    line-height: 1.4;
+    max-width: 600px;
+  }
+  .pull-quote cite {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--ink4);
+    margin-top: 0.75rem;
+    font-style: normal;
+  }
+
+  /* Figure */
+  .figure {
+    grid-column: 1 / -1;
+    background: var(--warm);
+    border: 1px solid var(--warm3);
+    padding: 2rem 2.5rem;
+    margin: 1.5rem 0;
+  }
+  .figure-caption {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10.5px;
+    color: var(--ink4);
+    border-top: 1px solid var(--rule);
+    padding-top: 0.75rem;
+    margin-top: 1.25rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* Pipeline */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .ps {
+    background: var(--cream);
+    border: 1px solid var(--warm3);
+    padding: 14px 18px;
+    min-width: 105px;
+    text-align: center;
+    flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .ps:hover { background: var(--warm2); }
+  .ps .t {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    display: block;
+  }
+  .ps .s {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    color: var(--ink4);
+    display: block;
+    margin-top: 3px;
+  }
+  .pa { color: var(--red); padding: 0 6px; font-size: 16px; flex-shrink: 0; font-family: 'DM Sans', sans-serif; }
+
+  /* Comparison */
+  .compare-grid {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--warm3);
+    margin: 1.5rem 0;
+  }
+  .cc {
+    padding: 2rem 2.25rem;
+    border-right: 1px solid var(--warm3);
+  }
+  .cc:last-child { border-right: none; }
+  .cc.featured { background: var(--ink); }
+  .cc-tag {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+  .cc.featured .cc-tag { color: rgba(255,255,255,0.4); }
+  .cc-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+  .cc.featured .cc-title { color: var(--cream); }
+  .cc-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 52px;
+    font-weight: 300;
+    color: var(--red);
+    line-height: 1;
+    display: block;
+    margin: 0.25rem 0;
+  }
+  .cc p {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--ink3);
+    line-height: 1.55;
+    margin: 0;
+  }
+  .cc.featured p { color: rgba(253,250,244,0.55); }
+
+  /* Apps */
+  .apps {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border: 1px solid var(--warm3);
+    margin: 1.5rem 0;
+  }
+  .app {
+    padding: 1.5rem;
+    border-right: 1px solid var(--warm3);
+    transition: background 0.2s;
+  }
+  .app:last-child { border-right: none; }
+  .app:hover { background: var(--warm); }
+  .app-icon { font-size: 24px; display: block; margin-bottom: 0.75rem; }
+  .app-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 0.4rem;
+  }
+  .app p {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    color: var(--ink4);
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  /* Ethics callout */
+  .ethics {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 3px 1fr;
+    gap: 1.5rem;
+    margin: 1.5rem 0;
+  }
+  .ethics-bar { background: var(--red); }
+  .ethics-content { padding: 1.25rem 0; }
+  .ethics-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 0.5rem;
+  }
+  .ethics p { font-size: 15px; color: var(--ink3); margin: 0; font-style: italic; }
+
+  /* SCROLL REVEAL */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .reveal.show { opacity: 1; transform: none; }
+
+  /* TABLE */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin: 0.5rem 0;
+  }
+  .data-table th {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink4);
+    border-bottom: 1.5px solid var(--ink);
+    padding: 8px 10px;
+    text-align: left;
+    font-weight: 500;
+  }
+  .data-table td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink2);
+    font-family: 'Cormorant Garamond', serif;
+    vertical-align: top;
+    line-height: 1.4;
+  }
+  .data-table tr.hl td { color: var(--red); font-weight: 600; background: rgba(192,52,10,0.04); }
+
+  /* FOOTER */
+  .magazine-footer {
+    background: var(--ink);
+    padding: 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: start;
+  }
+  .mf-brand {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    letter-spacing: 0.3em;
+    font-weight: 300;
+    color: var(--cream);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .mf-sub {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    color: var(--ink4);
+    line-height: 1.7;
+  }
+  .mf-refs {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    color: rgba(155,145,133,0.6);
+    line-height: 1.8;
+  }
+  .mf-refs strong { color: var(--ink4); }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(32px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @media (max-width: 700px) {
+    .cover { grid-template-columns: 1fr; }
+    .cover-right { min-height: 50vh; }
+    .cols { grid-template-columns: 1fr; }
+    .apps { grid-template-columns: 1fr 1fr; }
+    .compare-grid { grid-template-columns: 1fr; }
+    .magazine-footer { grid-template-columns: 1fr; }
+    .content-wrap { padding: 3rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="reading-bar" id="rbar"></div>
+
+<!-- NAV -->
+<header class="mag-header">
+  <div class="mag-name">Neural Review</div>
+  <div class="mag-issue">Vol. 12, No. 3 · May 2025</div>
+</header>
+
+<!-- COVER -->
+<section class="cover">
+  <div class="cover-left">
+    <div class="neural-grid"></div>
+    <div class="cover-issue-tag">Cover Feature · Neurotechnology</div>
+    <h1 class="cover-title">
+      The Mind<br>
+      <em>Interface</em>
+    </h1>
+    <div class="cover-divider"></div>
+    <p class="cover-deck">How P300 brain waves and large language models are converging to let humans control technology with thought alone — and what it means for the millions who need it most.</p>
+    <p class="cover-byline"><strong>Muhammad Talha</strong> · Air University Multan · Final Year Research, 2025</p>
+  </div>
+
+  <div class="cover-right">
+    <div class="eeg-wave-wrap">
+      <svg class="eeg-svg" viewBox="0 0 440 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <style>
+            .eeg-line { fill: none; stroke-width: 1.5; }
+            @keyframes dashMove { from { stroke-dashoffset: 800; } to { stroke-dashoffset: 0; } }
+            .l1 { stroke: #c0340a; animation: dashMove 4s linear infinite; stroke-dasharray: 800; }
+            .l2 { stroke: #9b9185; animation: dashMove 4s linear 0.8s infinite; stroke-dasharray: 800; }
+            .l3 { stroke: #b08000; animation: dashMove 4s linear 1.6s infinite; stroke-dasharray: 800; }
+          </style>
+        </defs>
+        <!-- Channel labels -->
+        <text x="8" y="52" font-family="DM Sans, sans-serif" font-size="9" fill="#9b9185" letter-spacing="0.05em">Pz</text>
+        <text x="8" y="102" font-family="DM Sans, sans-serif" font-size="9" fill="#9b9185" letter-spacing="0.05em">P3</text>
+        <text x="8" y="152" font-family="DM Sans, sans-serif" font-size="9" fill="#9b9185" letter-spacing="0.05em">Oz</text>
+
+        <!-- EEG traces with P300 peaks -->
+        <!-- Pz - strong P300 -->
+        <polyline class="eeg-line l1" points="
+          28,50 45,52 58,48 72,51 85,49 95,47 108,53 118,45 125,38
+          135,22 142,30 148,45 155,52 168,50 185,48 200,51 215,49 230,52
+          245,48 258,51 272,49 285,52 300,48 315,51 330,49 345,52 360,50 375,48 390,51 410,49 430,51
+        "/>
+        <!-- P3 - moderate P300 -->
+        <polyline class="eeg-line l2" points="
+          28,100 45,102 58,98 72,103 85,99 98,101 110,97 118,95
+          128,88 135,78 142,85 150,96 158,102 172,100 188,98 202,101 218,99 232,102
+          248,98 262,101 276,99 290,102 305,98 320,101 335,99 350,102 368,100 385,98 405,101 425,99
+        "/>
+        <!-- Oz - weak P300 -->
+        <polyline class="eeg-line l3" points="
+          28,150 48,153 62,148 76,152 90,149 103,151 115,148
+          124,143 132,137 139,143 147,150 155,153 170,151 188,149 204,152 220,150 235,153
+          252,149 268,152 284,150 300,153 316,149 332,152 348,150 365,153 380,151 400,149 425,152
+        "/>
+
+        <!-- P300 marker -->
+        <line x1="135" y1="15" x2="135" y2="175" stroke="rgba(192,52,10,0.25)" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="137" y="185" font-family="DM Sans, sans-serif" font-size="9" fill="#c0340a">P300 ~300ms</text>
+
+        <!-- Time axis -->
+        <line x1="28" y1="175" x2="430" y2="175" stroke="#d8cfb8" stroke-width="0.5"/>
+        <text x="28" y="192" font-family="DM Sans, sans-serif" font-size="9" fill="#9b9185">0ms</text>
+        <text x="390" y="192" font-family="DM Sans, sans-serif" font-size="9" fill="#9b9185">800ms</text>
+      </svg>
+    </div>
+
+    <div class="cover-stats">
+      <div class="cov-stat"><span class="cv">62%</span><span class="cl">Fewer keystrokes with AI assist</span></div>
+      <div class="cov-stat"><span class="cv">3×</span><span class="cl">Typing speed improvement</span></div>
+      <div class="cov-stat"><span class="cv">&gt;90%</span><span class="cl">Classification accuracy</span></div>
+      <div class="cov-stat"><span class="cv">300ms</span><span class="cl">P300 signal latency</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ARTICLE BODY -->
+<div class="content-wrap">
+
+  <!-- CHAPTER 1 -->
+  <div class="chapter reveal">
+    <div class="chapter-num">I</div>
+    <div class="chapter-text">
+      <div class="chapter-label">Origin & Signal</div>
+      <div class="chapter-title">The Brain Spike That Changed Everything</div>
+    </div>
+  </div>
+  <hr class="section-rule">
+
+  <div class="cols reveal">
+    <div>
+      <p class="dropcap">For nearly four decades, a small positive voltage spike in the human brain has been the foundation of an unlikely technology — one that lets completely paralyzed patients write messages, control devices, and communicate with the world using nothing but their thoughts.</p>
+      <p>The <strong>P300</strong> is an event-related potential: a stereotyped electrical response in the EEG that fires roughly 300 milliseconds after a person notices something unexpected or salient. In the oddball paradigm — where rare target stimuli are interspersed among frequent standards — the P300 appears reliably, consistently, and with enough amplitude to be detected through scalp electrodes.</p>
+    </div>
+    <div>
+      <p>Farwell and Donchin first exploited this signal in 1988 to create the P300 speller: a 6×6 matrix of characters on a screen, with rows and columns flashing randomly. Users focus on their target letter; when its row or column flashes, the brain fires a P300. The computer detects it, identifies the character, and outputs it.</p>
+      <p>The system worked. It still works, with above 90% accuracy in controlled settings. Its fundamental limitation has always been <em>speed</em> — the agonizing pace of spelling one letter at a time while waiting for multiple trial averages to confirm each selection.</p>
+    </div>
+
+    <div class="pull-quote">
+      <p>"The P300 speller gave locked-in patients a voice. Large language models are giving that voice a vocabulary."</p>
+      <cite>— Research synthesis, Air University Multan, 2025</cite>
+    </div>
+  </div>
+
+  <!-- CHAPTER 2 -->
+  <div class="chapter reveal" style="transition-delay:0.1s">
+    <div class="chapter-num">II</div>
+    <div class="chapter-text">
+      <div class="chapter-label">The Pipeline</div>
+      <div class="chapter-title">From Scalp to Screen: The Signal Chain</div>
+    </div>
+  </div>
+  <hr class="section-rule">
+
+  <div class="cols reveal">
+    <div class="single">
+      <div class="figure">
+        <div class="pipeline">
+          <div class="ps"><span class="t">EEG Headset</span><span class="s">250–1000 Hz</span></div>
+          <div class="pa">→</div>
+          <div class="ps"><span class="t">Preprocessing</span><span class="s">filter + ICA</span></div>
+          <div class="pa">→</div>
+          <div class="ps"><span class="t">P300 Detection</span><span class="s">EEGNet / CNN</span></div>
+          <div class="pa">→</div>
+          <div class="ps"><span class="t">AI Agent</span><span class="s">LLM / planner</span></div>
+          <div class="pa">→</div>
+          <div class="ps"><span class="t">Action</span><span class="s">text · IoT · voice</span></div>
+        </div>
+        <p class="figure-caption">Fig. 1 — End-to-end P300-BCI pipeline: from EEG acquisition through AI-agent action execution. Each stage targets sub-100ms processing latency for real-time interaction.</p>
+      </div>
+    </div>
+
+    <div>
+      <p>Modern P300 classification evolved from Linear Discriminant Analysis and Support Vector Machines — classical tools that served well for decades but required careful feature engineering. The breakthrough came in 2018 with <strong>EEGNet</strong>, a compact convolutional neural network from Lawhern et al. that learns spatial and temporal EEG features directly from minimally processed signals.</p>
+    </div>
+    <div>
+      <p>EEGNet's architectural elegance — depthwise and separable convolutions — allows it to generalize across paradigms and subjects with limited training data. It became the foundation of modern BCI research, achieving above 90% classification accuracy while requiring significantly less domain expertise to deploy than its predecessors.</p>
+    </div>
+  </div>
+
+  <!-- CHAPTER 3 -->
+  <div class="chapter reveal">
+    <div class="chapter-num">III</div>
+    <div class="chapter-text">
+      <div class="chapter-label">The Revolution</div>
+      <div class="chapter-title">Language Models as Neural Co-pilots</div>
+    </div>
+  </div>
+  <hr class="section-rule">
+
+  <div class="cols reveal">
+    <div>
+      <p>The integration of large language models with P300 BCIs produced results that surprised even the researchers involved. <strong>ChatBCI</strong> (Hong et al., 2024) connected a GPT-3.5 agent to a standard P300 speller. After the user spelled just a few letters, the LLM surfaced likely word completions on screen. One P300 flash selected the whole word — bypassing the remaining letters entirely.</p>
+      <p>The outcome: 62% fewer keystrokes and nearly triple the typing speed, on the <em>same hardware</em>, same EEG electrodes, same brain signals. The AI didn't improve the BCI — it transformed what the BCI was for.</p>
+    </div>
+
+    <div class="compare-grid single">
+      <div class="cc">
+        <span class="cc-tag">Traditional</span>
+        <div class="cc-title">P300 Speller</div>
+        <span class="cc-num">~12</span>
+        <p>bits per minute. Letter-by-letter. Multiple flash repetitions required per character. Exhausting for daily use.</p>
+      </div>
+      <div class="cc featured">
+        <span class="cc-tag">AI-Augmented — ChatBCI</span>
+        <div class="cc-title">P300 + GPT-3.5</div>
+        <span class="cc-num">3×</span>
+        <p>faster. 62% fewer keystrokes. Word-level predictions from partial input. Same hardware, radically superior throughput.</p>
+      </div>
+    </div>
+
+    <div class="figure single">
+      <p style="font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink4);margin-bottom:1rem;">Table I — Representative P300 BCI System Comparison</p>
+      <table class="data-table">
+        <thead><tr><th>System</th><th>Method</th><th>Accuracy</th><th>AI Layer</th><th>Key Limitation</th></tr></thead>
+        <tbody>
+          <tr><td>Farwell & Donchin (1988)</td><td>Row-Column Speller</td><td>~95%</td><td>—</td><td>Very slow; many repetitions</td></tr>
+          <tr><td>Krusienski et al. (2006)</td><td>SWLDA / SVM</td><td>80–95%</td><td>Classical ML</td><td>Subject-specific tuning</td></tr>
+          <tr><td>Mussabayeva et al. (2021)</td><td>Ensemble LDA+kNN+SVM</td><td>91.3%</td><td>Ensemble</td><td>Multi-channel dependency</td></tr>
+          <tr class="hl"><td>Hong et al. (2024) – ChatBCI</td><td>SWLDA + GPT-3.5</td><td>ITR ↑199%</td><td>LLM word prediction</td><td>Requires cloud API</td></tr>
+          <tr><td>Wang et al. (2025) – MindChat</td><td>SSVEP CNN + GPT-4o</td><td>Keystrokes ↓62%</td><td>LLM completion</td><td>SSVEP paradigm only</td></tr>
+        </tbody>
+      </table>
+      <p class="figure-caption">Table 1 — Highlighted row shows best AI-augmented result. ITR = information transfer rate.</p>
+    </div>
+  </div>
+
+  <!-- CHAPTER 4 -->
+  <div class="chapter reveal">
+    <div class="chapter-num">IV</div>
+    <div class="chapter-text">
+      <div class="chapter-label">Applications</div>
+      <div class="chapter-title">From Letters to Lights: The Agentic BCI</div>
+    </div>
+  </div>
+  <hr class="section-rule">
+
+  <div class="cols reveal">
+    <div>
+      <p>The research proposes a step beyond text prediction — a fully agentic P300-BCI where the AI layer reasons, plans, and acts. A user spells "lights" and the agent responds: <em>Which room?</em> The user P300-selects "kitchen." An MQTT command goes to the smart bulb. No keyboard, no voice, no touch. The system maintains context across multiple selections, enabling genuine multi-turn interactions.</p>
+    </div>
+    <div>
+      <p>Brain-inspired multi-agent architectures — systems with distinct modules for task decomposition, monitoring, prediction, and orchestration, mirroring prefrontal cortex functions — suggest how such agents could be made more robust. Neuro-symbolic reasoning layers could enforce safety constraints, ensuring that a misdetected P300 doesn't trigger an unintended and irreversible action.</p>
+    </div>
+
+    <div class="apps single">
+      <div class="app">
+        <span class="app-icon">♿</span>
+        <div class="app-name">Assistive Comm.</div>
+        <p>ALS and locked-in patients composing full messages through focused attention alone.</p>
+      </div>
+      <div class="app">
+        <span class="app-icon">🏠</span>
+        <div class="app-name">Smart Home</div>
+        <p>Lights, thermostats, appliances controlled via brain-inferred commands and AI planning.</p>
+      </div>
+      <div class="app">
+        <span class="app-icon">🥽</span>
+        <div class="app-name">AR / VR</div>
+        <p>Hands-free menu selection and avatar control in immersive virtual environments.</p>
+      </div>
+      <div class="app">
+        <span class="app-icon">🧬</span>
+        <div class="app-name">Neurorehab</div>
+        <p>BCI-driven recovery games that train motor function through neural feedback loops.</p>
+      </div>
+    </div>
+
+    <div class="ethics single">
+      <div class="ethics-bar"></div>
+      <div class="ethics-content">
+        <div class="ethics-label">On Privacy & Ethics</div>
+        <p>Brain signals are among the most intimate data imaginable. The proposed architecture processes EEG locally on-device, transmitting only high-level text intent to cloud models — never raw neural signals. Federated learning approaches could enable population-level model improvement without centralizing data. Who owns the contents of a mind is no longer a philosophical question; it is a design decision.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAPTER 5 -->
+  <div class="chapter reveal">
+    <div class="chapter-num">V</div>
+    <div class="chapter-text">
+      <div class="chapter-label">Conclusion</div>
+      <div class="chapter-title">A Convergence That Was Always Inevitable</div>
+    </div>
+  </div>
+  <hr class="section-rule">
+
+  <div class="cols reveal">
+    <div>
+      <p>The P300 speller has existed for nearly four decades. Large language models have existed for about five years. Their convergence feels almost inevitable in retrospect. The BCI provides the input channel that bypasses the body entirely; the LLM provides the linguistic intelligence that compensates for the interface's inherent slowness and noise. Together, they are more than the sum of their parts.</p>
+    </div>
+    <div>
+      <p>For a final year team at Air University Multan, the timing is exactly right. OpenBCI and Emotiv headsets bring research-grade EEG within reach. EEGNet is open source. GPT-4o is an API call away. What was once a neuroscience lab exclusive is becoming a graduate student's buildable vision — and for the patients who need it most, that is everything.</p>
+    </div>
+
+    <div class="pull-quote">
+      <p>"The era of thought-controlled machines is not coming. It is already here — and it is getting smarter by the month."</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="magazine-footer">
+  <div>
+    <div class="mf-brand">Neural Review</div>
+    <div class="mf-sub">
+      Air University Multan · Final Year Project Research<br>
+      Department of Computer Science · May 2025<br><br>
+      This article is based on original academic research submitted as part of a final year project on P300-based Brain–Computer Interfaces integrated with AI agents.
+    </div>
+  </div>
+  <div class="mf-refs">
+    <strong>References</strong><br>
+    Farwell & Donchin (1988) · Frontiers in Human Neuroscience<br>
+    Lawhern et al. (2018) · EEGNet · arXiv:1611.08024<br>
+    Hong et al. (2024) · ChatBCI · arXiv:2411.15395<br>
+    Wang et al. (2025) · MindChat · arXiv:2507.21435<br>
+    Xu et al. (2025) · Brain-Inspired Multi-Agent LLM · Nature Communications<br>
+    Mussabayeva et al. (2021) · Ensemble P300 · Applied Sciences 11(23)
+  </div>
+</footer>
+
+<script>
+  // Reading progress
+  window.addEventListener('scroll', () => {
+    const d = document.documentElement;
+    const pct = d.scrollTop / (d.scrollHeight - d.clientHeight) * 100;
+    document.getElementById('rbar').style.width = pct + '%';
+  });
+
+  // Scroll reveal
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  els.forEach(e => io.observe(e));
+</script>
+</body>
+</html>
